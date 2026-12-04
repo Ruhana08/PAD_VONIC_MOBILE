@@ -1,3 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VONIC</string>
+
+    <!-- Login -->
+    <string name="login_dept">Departemen Teknik Elektro dan Informatika</string>
+    <string name="login_univ">Universitas Gadjah Mada</string>
+    <string name="login_greeting">Halo Sivitas DTEDI!</string>
+    <string name="login_desc">Selamat datang di Sistem Pemilihan Destinasi Kegiatan Bersama Vonic. Silakan masuk untuk memberikan hak suara Anda!</string>
+    <string name="login_sso">Login melalui SSO UGM</string>
+    <string name="login_footer">© 2026 DTEDI SV UGM</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_logo_vonic">Logo Vonic</string>
+    <string name="cd_logo_ugm">Logo Universitas Gadjah Mada</string>
+
+    <!-- Main / Beranda -->
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_riwayat">Riwayat</string>
+    <string name="label_voting_aktif">Voting Aktif</string>
+    <string name="label_faq">FAQ</string>
+    <string name="label_panduan_voting">Panduan Voting</string>
+    <string name="label_riwayat_pemilihan">Riwayat Pemilihan</string>
+    <string name="label_lihat_semua">Lihat Semua</string>
+    <string name="label_ikuti_voting">Ikuti Voting →</string>
+    <string name="label_lihat_hasil">Lihat Hasil</string>
+
+    <!-- FAQ Questions -->
+    <string name="faq_q1">Bagaimana cara memberikan suara?</string>
+    <string name="faq_a1">Pilih polling yang tersedia, baca setiap pertanyaan dengan seksama, pilih kandidat yang diinginkan, lalu tekan tombol Ikuti Voting.</string>
+    <string name="faq_q2">Apakah pilihan bisa diubah setelah dikirim?</string>
+    <string name="faq_a2">Tidak. Suara yang sudah dikirim bersifat final dan tidak dapat diubah.</string>
+    <string name="faq_q3">Kapan hasil voting diumumkan?</string>
+    <string name="faq_a3">Hasil voting akan diumumkan setelah periode polling berakhir dan admin memverifikasi seluruh data.</string>
+    <string name="faq_q4">Apa yang terjadi jika belum sempat memilih?</string>
+    <string name="faq_a4">Jika periode polling sudah berakhir, Anda tidak dapat lagi memberikan suara.</string>
+
+    <!-- Poll States -->
+    <string name="state_no_poll">Tidak ada polling aktif saat ini</string>
+    <string name="state_no_history">Belum ada riwayat pemilihan</string>
+    <string name="state_no_notif">Tidak ada notifikasi baru</string>
+
+    <!-- Voting -->
+    <string name="btn_selanjutnya">Selanjutnya →</string>
+    <string name="btn_sebelumnya">← Sebelumnya</string>
+    <string name="btn_batalkan">Batalkan</string>
+    <string name="label_selesai">Selesai</string>
+    <string name="label_partisipan">Partisipan</string>
+    <string name="label_periode">Periode</string>
+    <string name="label_status_partisipasi">Status Partisipasi</string>
 </resources>

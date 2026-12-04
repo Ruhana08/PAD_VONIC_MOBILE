@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="24dp"
+    android:viewportWidth="28"
+    android:viewportHeight="24">
+    <!-- Blue V geometric mark -->
+    <path
+        android:fillColor="#1988EF"
+        android:pathData="M2,2 L9.5,2 L14,14.5 L18.5,2 L26,2 L16.2,22 L11.8,22 Z" />
+    <path
+        android:fillColor="#053788"
+        android:pathData="M14,14.5 L18.5,2 L22,2 L15.5,18 Z" />
+</vector>
