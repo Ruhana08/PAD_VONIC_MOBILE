@@ -49,7 +49,7 @@ class LoginActivity : AppCompatActivity() {
 
         setupStyledText()
 
-        binding.btnLogin.setOnClickListener {
+        binding.btnLoginWithEmail.setOnClickListener {
             loginWithSso()
         }
     }
@@ -86,14 +86,14 @@ class LoginActivity : AppCompatActivity() {
                 ssoIdx + "SSO UGM".length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
-            binding.tvBtnSso.text = ssbBtn
+            binding.tvBtnLogin.text = ssbBtn
         }
     }
 
     private fun loginWithSso() {
         lifecycleScope.launch {
-            binding.progressBar.visibility = View.VISIBLE
-            binding.btnLogin.isEnabled = false
+            binding.pbLoginLoading.visibility = View.VISIBLE
+            binding.btnLoginWithEmail.isEnabled = false
 
             try {
                 // 1. Ambil ID Token dari Google SSO
@@ -112,8 +112,8 @@ class LoginActivity : AppCompatActivity() {
                 }
 
             } finally {
-                binding.progressBar.visibility = View.GONE
-                binding.btnLogin.isEnabled = true
+                binding.pbLoginLoading.visibility = View.GONE
+                binding.btnLoginWithEmail.isEnabled = true
             }
         }
     }
@@ -171,11 +171,11 @@ class LoginActivity : AppCompatActivity() {
             .setMessage("$detailMsg\n\nPilih opsi login untuk pengujian:")
             .setPositiveButton("Gunakan Akun Uji SSO") { _, _ ->
                 lifecycleScope.launch {
-                    binding.progressBar.visibility = View.VISIBLE
-                    binding.btnLogin.isEnabled = false
+                    binding.pbLoginLoading.visibility = View.VISIBLE
+                    binding.btnLoginWithEmail.isEnabled = false
                     executeBackendLogin(emailOrToken = "sivitas.dtedi@ugm.ac.id", password = "sso")
-                    binding.progressBar.visibility = View.GONE
-                    binding.btnLogin.isEnabled = true
+                    binding.pbLoginLoading.visibility = View.GONE
+                    binding.btnLoginWithEmail.isEnabled = true
                 }
             }
             .setNeutralButton("Mode Demo App") { _, _ ->
