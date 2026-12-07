@@ -2,15 +2,11 @@ package com.example.vonic
 
 import android.content.Context
 import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
 import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.vonic.utils.Constants
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 class GoogleAuthHelper(private val context: Context) {
 
@@ -18,13 +14,11 @@ class GoogleAuthHelper(private val context: Context) {
 
     suspend fun getGoogleIdToken(): String? {
         return try {
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setServerClientId(Constants.GOOGLE_WEB_CLIENT_ID)
-                .setFilterByAuthorizedAccounts(false)
+            val signInWithGoogleOption = GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID)
                 .build()
 
             val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
+                .addCredentialOption(signInWithGoogleOption)
                 .build()
 
             val result = credentialManager.getCredential(
@@ -40,8 +34,13 @@ class GoogleAuthHelper(private val context: Context) {
             } else {
                 null
             }
-        } catch (e: GetCredentialCancellationException) {
+        } catch (_: GetCredentialCancellationException) {
             null
         }
+    }
+
+    companion object {
+        private const val GOOGLE_WEB_CLIENT_ID =
+            "10033900562-p7e17i6tcpkdhk60cpf3nl5rv57be1n3.apps.googleusercontent.com"
     }
 }
