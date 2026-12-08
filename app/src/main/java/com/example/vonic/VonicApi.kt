@@ -7,7 +7,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface VonicApi {
-    @POST("login")
+    @POST("api/login")
     suspend fun login(@Body body: Map<String, String>): ApiResponse<LoginData>
 
     @POST("logout")

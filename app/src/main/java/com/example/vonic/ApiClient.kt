@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
     // Dengan `adb reverse tcp:8000 tcp:8000`, 127.0.0.1:8000 terhubung langsung ke Laravel localhost
-    private const val BASE_URL = "http://10.0.2.2:8001/api/"
+    private const val BASE_URL = "http://10.74.169.171:8001/"
 
     var token: String? = null
 
