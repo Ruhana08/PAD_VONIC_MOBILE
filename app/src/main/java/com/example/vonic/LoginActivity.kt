@@ -28,12 +28,6 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Auto-login jika token sudah tersedia
-        if (TokenStore.load(this) != null) {
-            goToMain()
-            return
-        }
-
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -49,6 +43,27 @@ class LoginActivity : AppCompatActivity() {
         // Login hanya melalui Google SSO
         binding.btnLoginWithEmail.setOnClickListener {
             loginWithSso()
+        }
+
+        // Dev login (tekan tahan tombol login) untuk testing akun sivitas dummy di emulator
+        binding.btnLoginWithEmail.setOnLongClickListener {
+            showDevEmailLoginDialog()
+            true
+        }
+
+        // Validasi token tersimpan ke server sebelum auto-login
+        if (TokenStore.load(this) != null) {
+            setLoading(true)
+            lifecycleScope.launch {
+                VonicRepository.me()
+                    .onSuccess {
+                        goToMain()
+                    }
+                    .onFailure {
+                        TokenStore.clear(this@LoginActivity)
+                        setLoading(false)
+                    }
+            }
         }
     }
 
@@ -202,6 +217,34 @@ class LoginActivity : AppCompatActivity() {
                     }
                 }
             }
+    }
+
+    private fun showDevEmailLoginDialog() {
+        val input = android.widget.EditText(this).apply {
+            hint = "budi.santoso@mail.ugm.ac.id"
+            setText("budi.santoso@mail.ugm.ac.id")
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            setPadding(48, 32, 48, 32)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Dev Login (Akun Sivitas)")
+            .setMessage("Masukkan email @mail.ugm.ac.id yang terdaftar sebagai user:")
+            .setView(input)
+            .setPositiveButton("Masuk") { _, _ ->
+                val email = input.text.toString().trim()
+                if (email.isNotEmpty()) {
+                    lifecycleScope.launch {
+                        setLoading(true)
+                        try {
+                            executeBackendLogin(emailOrToken = email, password = "")
+                        } finally {
+                            setLoading(false)
+                        }
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun showNetworkErrorDialog(message: String) {

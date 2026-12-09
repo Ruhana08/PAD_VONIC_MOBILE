@@ -1,6 +1,6 @@
 package com.example.vonic
 
-import android.os.Build
+import com.example.vonic.utils.Constants
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -8,9 +8,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    // Dengan `adb reverse tcp:8000 tcp:8000`, 127.0.0.1:8000 terhubung langsung ke Laravel localhost
-    private const val BASE_URL = "http://10.74.169.171:8001/"
-
     var token: String? = null
 
     private val client = OkHttpClient.Builder()
@@ -30,7 +27,7 @@ object ApiClient {
 
     val api: VonicApi by lazy {
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(Constants.BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

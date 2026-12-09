@@ -64,8 +64,16 @@ class ProfileActivity : AppCompatActivity() {
                     currentUser = user
                     bindUser(user)
                 }
-                .onFailure {
-                    Toast.makeText(this@ProfileActivity, "Gagal memuat profil dari server", Toast.LENGTH_SHORT).show()
+                .onFailure { e ->
+                    if (e is retrofit2.HttpException && (e.code() == 401 || e.code() == 403)) {
+                        TokenStore.clear(this@ProfileActivity)
+                        startActivity(Intent(this@ProfileActivity, LoginActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        })
+                        finish()
+                    } else {
+                        Toast.makeText(this@ProfileActivity, "Gagal memuat profil dari server", Toast.LENGTH_SHORT).show()
+                    }
                 }
         }
     }
@@ -77,19 +85,6 @@ class ProfileActivity : AppCompatActivity() {
         binding.tvProfileJob.text = user.pekerjaan?.takeIf { it.isNotBlank() } ?: "-"
         binding.tvProfileUnit.text = user.unitKerja?.takeIf { it.isNotBlank() } ?: "-"
         binding.tvProfilePhone.text = user.noTelp?.takeIf { it.isNotBlank() } ?: "-"
-
-        if (!user.fotoUrl.isNullOrBlank()) {
-            lifecycleScope.launch {
-                val bmp = withContext(Dispatchers.IO) {
-                    runCatching {
-                        URL(user.fotoUrl).openStream().use { BitmapFactory.decodeStream(it) }
-                    }.getOrNull()
-                }
-                if (bmp != null) {
-                    binding.ivProfilePicture.setImageBitmap(bmp)
-                }
-            }
-        }
 
         getSharedPreferences("vonic_prefs", MODE_PRIVATE).edit()
             .putString("user_name", displayName)

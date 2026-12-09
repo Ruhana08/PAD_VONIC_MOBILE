@@ -355,89 +355,6 @@
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/btnFilterDistance"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@drawable/bg_filter_chip"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="10dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Jarak"
-                            android:textColor="@color/primary_main"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:layout_marginStart="4dp"
-                            android:contentDescription="Sort"
-                            android:src="@drawable/ic_sort" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/btnFilterDuration"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@drawable/bg_filter_chip"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="10dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Lama Perjalanan"
-                            android:textColor="@color/primary_main"
-                            android:textSize="11.5sp" />
-
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:layout_marginStart="4dp"
-                            android:contentDescription="Sort"
-                            android:src="@drawable/ic_sort" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/btnFilterCategory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:background="@drawable/bg_filter_chip"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="10dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Kategori"
-                            android:textColor="@color/primary_main"
-                            android:textSize="11.5sp" />
-
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:layout_marginStart="4dp"
-                            android:contentDescription="Dropdown"
-                            android:src="@drawable/ic_chevron_down"
-                            app:tint="@color/primary_main" />
-                    </LinearLayout>
-                </LinearLayout>
-
                 <!-- PAKET 1: Pantai Menganti -->
                 <LinearLayout
                     android:id="@+id/cardPackageMenganti"
@@ -483,50 +400,27 @@
                         android:orientation="horizontal">
 
                         <FrameLayout
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1.6"
                             android:background="@drawable/bg_photo_placeholder">
 
                             <TextView
+                                android:id="@+id/tvPackage1PhotoLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="center"
-                                android:text="Foto Pantai Menganti"
+                                android:text="Foto Destinasi"
                                 android:textColor="@color/neutral_white"
                                 android:textSize="11sp" />
+
+                            <ImageView
+                                android:id="@+id/ivPackage1Photo"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Foto Paket Wisata 1"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
                         </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_marginBottom="4dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_photo_placeholder" />
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_photo_placeholder_overlay">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:text="+2"
-                                    android:textColor="@color/neutral_white"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </FrameLayout>
-                        </LinearLayout>
                     </LinearLayout>
 
                     <LinearLayout
@@ -697,50 +591,27 @@
                         android:orientation="horizontal">
 
                         <FrameLayout
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1.6"
                             android:background="@drawable/bg_photo_placeholder">
 
                             <TextView
+                                android:id="@+id/tvPackage2PhotoLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="center"
-                                android:text="Foto Pantai Kartini"
+                                android:text="Foto Destinasi"
                                 android:textColor="@color/neutral_white"
                                 android:textSize="11sp" />
+
+                            <ImageView
+                                android:id="@+id/ivPackage2Photo"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Foto Paket Wisata 2"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
                         </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_marginBottom="4dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_photo_placeholder" />
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_photo_placeholder_overlay">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:text="+2"
-                                    android:textColor="@color/neutral_white"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </FrameLayout>
-                        </LinearLayout>
                     </LinearLayout>
 
                     <LinearLayout
@@ -1094,13 +965,6 @@
                         android:textColor="@color/secondary_main"
                         android:textSize="15sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Pilih 1 dari 3 opsi"
-                        android:textColor="@color/primary_main"
-                        android:textSize="11.5sp" />
                 </LinearLayout>
 
                 <!-- Horizontal Scroll Kaos Cards -->
@@ -1167,6 +1031,14 @@
                                     android:textColor="#8D6E63"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/ivShirtAPhoto"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:contentDescription="Foto Desain Kaos 1"
+                                    android:scaleType="centerCrop"
+                                    android:visibility="gone" />
                             </FrameLayout>
                         </LinearLayout>
 
@@ -1221,6 +1093,14 @@
                                     android:textColor="#455A64"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/ivShirtBPhoto"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:contentDescription="Foto Desain Kaos 2"
+                                    android:scaleType="centerCrop"
+                                    android:visibility="gone" />
                             </FrameLayout>
                         </LinearLayout>
                     </LinearLayout>
@@ -1497,10 +1377,8 @@
                         android:orientation="horizontal">
 
                         <FrameLayout
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1.6"
                             android:background="@drawable/bg_photo_placeholder">
 
                             <TextView
@@ -1511,37 +1389,15 @@
                                 android:text="Foto Destinasi Terpilih"
                                 android:textColor="@color/neutral_white"
                                 android:textSize="11sp" />
+
+                            <ImageView
+                                android:id="@+id/ivSummaryPackagePhoto"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Foto Destinasi Terpilih"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
                         </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_marginBottom="4dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_photo_placeholder" />
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_photo_placeholder_overlay">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:text="+2"
-                                    android:textColor="@color/neutral_white"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </FrameLayout>
-                        </LinearLayout>
                     </LinearLayout>
 
                     <LinearLayout
@@ -1687,6 +1543,14 @@
                                 android:textColor="#8D6E63"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
+
+                            <ImageView
+                                android:id="@+id/ivSummaryShirtPhoto"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Foto Kaos Terpilih"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
                         </FrameLayout>
                     </LinearLayout>
 

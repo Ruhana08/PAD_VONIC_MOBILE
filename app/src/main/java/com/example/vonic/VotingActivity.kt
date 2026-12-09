@@ -35,11 +35,6 @@ class VotingActivity : AppCompatActivity() {
     private var selectedShirt: DesainKaos? = null
     private var selectedSizeOption: String? = null // S, M, L, XL, XXL, 3XL
 
-    // Filter State (Jarak, Lama Perjalanan, Kategori) Sesuai Web
-    private var filterJarakState = 0    // 0: default, 1: terdekat, 2: terjauh
-    private var filterDurasiState = 0   // 0: default, 1: tersingkat, 2: terlama
-    private var filterKategoriPantai = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityVotingBinding.inflate(layoutInflater)
@@ -52,7 +47,8 @@ class VotingActivity : AppCompatActivity() {
         setupStep3Selection()
         setupNavigationButtons()
 
-        // Mulai dari Step 1 dengan kondisi netral
+        // Mulai dari Step 1 dengan kondisi netral (tanpa draft lama yang otomatis terpilih)
+        getSharedPreferences("vonic_voting_draft", MODE_PRIVATE).edit().clear().apply()
         renderStep(1)
         updateStep1UI()
         updateStep2UI()
@@ -163,15 +159,12 @@ class VotingActivity : AppCompatActivity() {
             binding.cardOptionCombined.visibility = View.VISIBLE
         }
 
-        // Step 2: Paket wisata + filter
-        applyFilters()
+        // Step 2: Paket wisata
+        displayedDestinations = destinationsList
+        bindDestinationCards()
 
         // Step 3: Desain kaos
         bindShirtCards()
-
-        if (!sudahMemilih) {
-            restoreDraft(poll.id)
-        }
 
         if (sudahMemilih) {
             VonicDialog.showFlash(
@@ -196,6 +189,7 @@ class VotingActivity : AppCompatActivity() {
             binding.tvPackage1Duration.text = first.durasiPerjalanan ?: "-"
             binding.tvPackage1Benefit.text = first.benefit?.replace(", ", "\n") ?: "-"
             binding.tvPackage1Cashback.text = formatRupiah(first.harga)
+            loadImageInto(first.imageUrl, binding.ivPackage1Photo)
         } else {
             binding.cardPackageMenganti.visibility = View.GONE
         }
@@ -210,6 +204,7 @@ class VotingActivity : AppCompatActivity() {
             binding.tvPackage2Duration.text = second.durasiPerjalanan ?: "-"
             binding.tvPackage2Benefit.text = second.benefit?.replace(", ", "\n") ?: "-"
             binding.tvPackage2Cashback.text = formatRupiah(second.harga)
+            loadImageInto(second.imageUrl, binding.ivPackage2Photo)
         } else {
             binding.cardPackageKartini.visibility = View.GONE
         }
@@ -225,17 +220,44 @@ class VotingActivity : AppCompatActivity() {
             binding.cardShirtA.visibility = View.VISIBLE
             binding.tvShirtATitle.text = first.name
             binding.tvShirtASubtitle.text = first.name
+            loadImageInto(first.imageUrl, binding.ivShirtAPhoto)
         }
 
         if (second != null) {
             binding.cardShirtB.visibility = View.VISIBLE
             binding.tvShirtBTitle.text = second.name
             binding.tvShirtBSubtitle.text = second.name
+            loadImageInto(second.imageUrl, binding.ivShirtBPhoto)
         } else if (tshirtsList.isNotEmpty()) {
             binding.cardShirtB.visibility = View.GONE
         }
 
         updateStep3ShirtUI()
+    }
+
+    private fun loadImageInto(url: String?, target: android.widget.ImageView) {
+        if (url.isNullOrBlank()) {
+            target.visibility = View.GONE
+            return
+        }
+        val resolvedUrl = if (url.startsWith("http://") || url.startsWith("https://")) {
+            url
+        } else {
+            com.example.vonic.utils.Constants.BASE_URL.trimEnd('/') + "/" + url.trimStart('/')
+        }
+        lifecycleScope.launch {
+            val bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    java.net.URL(resolvedUrl).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
+                }.getOrNull()
+            }
+            if (bmp != null) {
+                target.setImageBitmap(bmp)
+                target.visibility = View.VISIBLE
+            } else {
+                target.visibility = View.GONE
+            }
+        }
     }
 
     private fun formatRupiah(amount: Long?): String {
@@ -340,59 +362,6 @@ class VotingActivity : AppCompatActivity() {
             selectedDestination = displayedDestinations.getOrNull(1)
             updateStep2UI()
         }
-
-        // Filter 1: Jarak (Toggle: Netral -> Terdekat -> Terjauh)
-        binding.btnFilterDistance.setOnClickListener {
-            filterJarakState = (filterJarakState + 1) % 3
-            when (filterJarakState) {
-                1 -> VonicDialog.showFlash(this, "Filter: Diurutkan berdasarkan Jarak Terdekat", VonicDialog.FlashType.INFO)
-                2 -> VonicDialog.showFlash(this, "Filter: Diurutkan berdasarkan Jarak Terjauh", VonicDialog.FlashType.INFO)
-                else -> VonicDialog.showFlash(this, "Filter Jarak direset", VonicDialog.FlashType.INFO)
-            }
-            applyFilters()
-        }
-
-        // Filter 2: Lama Perjalanan (Toggle: Netral -> Tersingkat -> Terlama)
-        binding.btnFilterDuration.setOnClickListener {
-            filterDurasiState = (filterDurasiState + 1) % 3
-            when (filterDurasiState) {
-                1 -> VonicDialog.showFlash(this, "Filter: Diurutkan berdasarkan Durasi Tersingkat", VonicDialog.FlashType.INFO)
-                2 -> VonicDialog.showFlash(this, "Filter: Diurutkan berdasarkan Durasi Terlama", VonicDialog.FlashType.INFO)
-                else -> VonicDialog.showFlash(this, "Filter Durasi direset", VonicDialog.FlashType.INFO)
-            }
-            applyFilters()
-        }
-
-        // Filter 3: Kategori (Wisata Pantai)
-        binding.btnFilterCategory.setOnClickListener {
-            filterKategoriPantai = !filterKategoriPantai
-            val msg = if (filterKategoriPantai) "Filter Kategori: Wisata Pantai aktif" else "Filter Kategori: Semua Destinasi"
-            VonicDialog.showFlash(this, msg, VonicDialog.FlashType.INFO)
-            applyFilters()
-        }
-    }
-
-    private fun applyFilters() {
-        var result = destinationsList
-        if (filterKategoriPantai) {
-            result = result.filter { it.kategori?.contains("Pantai", ignoreCase = true) == true }
-        }
-        result = when (filterJarakState) {
-            1 -> result.sortedBy { extractLeadingNumber(it.jarak) }
-            2 -> result.sortedByDescending { extractLeadingNumber(it.jarak) }
-            else -> result
-        }
-        result = when (filterDurasiState) {
-            1 -> result.sortedBy { extractLeadingNumber(it.durasiPerjalanan) }
-            2 -> result.sortedByDescending { extractLeadingNumber(it.durasiPerjalanan) }
-            else -> result
-        }
-
-        displayedDestinations = result
-        if (selectedDestination != null && displayedDestinations.none { it.id == selectedDestination?.id }) {
-            selectedDestination = null
-        }
-        bindDestinationCards()
     }
 
     private fun updateStep2UI() {
@@ -638,10 +607,12 @@ class VotingActivity : AppCompatActivity() {
             binding.tvSummaryCashback.text = formatRupiah(dest.harga)
             binding.tvSummaryRating.text = dest.rating?.toString() ?: "-"
             binding.tvSummaryVisited.text = "Dikunjungi: ${dest.totalKunjungan ?: 0}"
+            loadImageInto(dest.imageUrl, binding.ivSummaryPackagePhoto)
         }
 
         // Ringkasan Kategori 3: Kaos & Ukuran
         binding.tvSummaryShirtName.text = selectedShirt?.name ?: "-"
+        loadImageInto(selectedShirt?.imageUrl, binding.ivSummaryShirtPhoto)
         binding.tvSummaryShirtSize.text = selectedSizeOption ?: "-"
         binding.tvSummaryShirtSizeFull.text = when (selectedSizeOption) {
             "S" -> "Small"
@@ -657,12 +628,8 @@ class VotingActivity : AppCompatActivity() {
     private fun renderStep(step: Int) {
         currentStep = step
 
-        val transition = AutoTransition().apply {
-            duration = 200
-        }
-        TransitionManager.beginDelayedTransition(binding.mainVoting, transition)
-
-        binding.scrollVoting.smoothScrollTo(0, 0)
+        TransitionManager.endTransitions(binding.mainVoting)
+        binding.scrollVoting.scrollTo(0, 0)
 
         when (step) {
             1 -> {
