@@ -263,14 +263,23 @@ class HistoryActivity : AppCompatActivity() {
         tvStatus.text = item.periodePolling?.status?.replaceFirstChar { it.uppercase() } ?: "Selesai"
 
         btnView.setOnClickListener {
+            val pkt = item.paketWisata
+            val kaos = item.desainKaos
             VonicDialog.showVoteResult(
                 activity = this,
                 eventTitle = title,
+                subtitle = "Hasil rekapitulasi pemilihan terbuka",
+                pesertaText = item.pilihanKelompok ?: "-",
                 destination = destName,
-                details = "${item.paketWisata?.lokasi ?: "-"} • Kelompok: ${item.pilihanKelompok ?: "-"}\nSubmit: ${item.votedAt ?: "-"}",
-                shirtChoice = "$shirtName (Ukuran: $sizesText)",
-                participants = item.periodePolling?.status ?: "Selesai",
-                rating = item.paketWisata?.rating?.toString() ?: "-"
+                lokasi = pkt?.lokasi ?: "-",
+                jarak = pkt?.jarak ?: "-",
+                durasi = pkt?.durasiPerjalanan ?: "-",
+                benefit = pkt?.benefit ?: "-",
+                harga = pkt?.harga,
+                destImageUrl = pkt?.imageUrl,
+                shirtName = shirtName,
+                shirtSizes = sizesText,
+                shirtImageUrl = kaos?.imageUrl
             )
         }
     }

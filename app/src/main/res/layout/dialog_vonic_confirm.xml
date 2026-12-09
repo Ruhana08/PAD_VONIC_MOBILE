@@ -32,17 +32,6 @@
             android:textColor="@color/neutral_text"
             android:textSize="17sp"
             android:textStyle="bold" />
-
-        <ImageView
-            android:id="@+id/btnCloseConfirm"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="Tutup"
-            android:focusable="true"
-            android:src="@drawable/ic_close"
-            app:tint="@color/grey_2" />
     </LinearLayout>
 
     <!-- Message Body -->

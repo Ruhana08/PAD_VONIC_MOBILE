@@ -74,15 +74,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadUserProfile() {
+        val cachedName = getSharedPreferences("vonic_prefs", MODE_PRIVATE).getString("user_name", null)
+        if (!cachedName.isNullOrBlank()) {
+            binding.tvUserName.text = formatDisplayName(cachedName)
+        }
         lifecycleScope.launch {
-            VonicRepository.me().onSuccess { user ->
-                val displayName = user.name?.takeIf { it.isNotBlank() } ?: user.email
-                binding.tvUserName.text = formatDisplayName(displayName)
-                getSharedPreferences("vonic_prefs", MODE_PRIVATE).edit()
-                    .putString("user_name", displayName)
-                    .putString("user_email", user.email)
-                    .apply()
-            }
+            VonicRepository.me()
+                .onSuccess { user ->
+                    val displayName = user.name?.takeIf { it.isNotBlank() } ?: user.email
+                    binding.tvUserName.text = formatDisplayName(displayName)
+                    getSharedPreferences("vonic_prefs", MODE_PRIVATE).edit()
+                        .putString("user_name", displayName)
+                        .putString("user_email", user.email)
+                        .apply()
+                }
+                .onFailure { e ->
+                    if (e is retrofit2.HttpException && (e.code() == 401 || e.code() == 403)) {
+                        TokenStore.clear(this@MainActivity)
+                        startActivity(Intent(this@MainActivity, LoginActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        })
+                        finish()
+                    }
+                }
         }
     }
 
@@ -302,14 +316,23 @@ class MainActivity : AppCompatActivity() {
         tvStatus.text = item.periodePolling?.status?.replaceFirstChar { it.uppercase() } ?: "Selesai"
 
         btnView.setOnClickListener {
+            val pkt = item.paketWisata
+            val kaos = item.desainKaos
             VonicDialog.showVoteResult(
                 activity = this,
                 eventTitle = title,
+                subtitle = "Hasil rekapitulasi pemilihan terbuka",
+                pesertaText = item.pilihanKelompok ?: "-",
                 destination = destName,
-                details = "${item.paketWisata?.lokasi ?: "-"} â€¢ Kelompok: ${item.pilihanKelompok ?: "-"}\nSubmit: ${item.votedAt ?: "-"}",
-                shirtChoice = "$shirtName (Ukuran: $sizesText)",
-                participants = item.periodePolling?.status ?: "Selesai",
-                rating = item.paketWisata?.rating?.toString() ?: "-"
+                lokasi = pkt?.lokasi ?: "-",
+                jarak = pkt?.jarak ?: "-",
+                durasi = pkt?.durasiPerjalanan ?: "-",
+                benefit = pkt?.benefit ?: "-",
+                harga = pkt?.harga,
+                destImageUrl = pkt?.imageUrl,
+                shirtName = shirtName,
+                shirtSizes = sizesText,
+                shirtImageUrl = kaos?.imageUrl
             )
         }
     }
@@ -537,19 +560,27 @@ class MainActivity : AppCompatActivity() {
                         .orEmpty()
                     val topPaket = hasilPaket.maxByOrNull { (it["jumlah_suara"] as? Number)?.toInt() ?: 0 }
                     val topKaos = hasilKaos.maxByOrNull { (it["jumlah_suara"] as? Number)?.toInt() ?: 0 }
-                    val destName = ((topPaket?.get("paket_wisata") as? Map<*, *>)?.get("nama_destinasi") as? String)
+                    val pktMap = topPaket?.get("paket_wisata") as? Map<*, *>
+                    val kaosMap = topKaos?.get("desain_kaos") as? Map<*, *>
+                    val destName = (pktMap?.get("nama_destinasi") as? String)
                         ?: "Lihat ringkasan di Riwayat"
-                    val kaosName = ((topKaos?.get("desain_kaos") as? Map<*, *>)?.get("nama_desain") as? String)
+                    val kaosName = (kaosMap?.get("nama_desain") as? String)
                         ?: "-"
 
                     VonicDialog.showVoteResult(
                         activity = this@MainActivity,
                         eventTitle = poll.title,
+                        subtitle = "Hasil rekapitulasi pemilihan terbuka",
+                        pesertaText = "$participants Sivitas berpartisipasi",
                         destination = destName,
-                        details = "Periode: ${formatDateRange(poll.startDate, poll.endDate)}",
-                        shirtChoice = kaosName,
-                        participants = "$participants Sivitas",
-                        rating = "-"
+                        lokasi = (pktMap?.get("lokasi") as? String) ?: "-",
+                        jarak = (pktMap?.get("jarak") as? String) ?: "-",
+                        durasi = (pktMap?.get("durasi_perjalanan") as? String) ?: "-",
+                        benefit = (pktMap?.get("benefit") as? String) ?: "-",
+                        harga = (pktMap?.get("harga") as? Number)?.toLong(),
+                        destImageUrl = pktMap?.get("foto_url") as? String,
+                        shirtName = kaosName,
+                        shirtImageUrl = kaosMap?.get("foto_url") as? String
                     )
                 }
                 .onFailure {

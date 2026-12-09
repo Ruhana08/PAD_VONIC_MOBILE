@@ -172,25 +172,6 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <!-- Profile Photo Avatar (Circular) -->
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="150dp"
-                        android:layout_height="150dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginBottom="28dp"
-                        app:cardCornerRadius="75dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="#E2E8F0"
-                        app:strokeWidth="1dp">
-
-                        <ImageView
-                            android:id="@+id/ivProfilePicture"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/bg_photo_placeholder" />
-                    </com.google.android.material.card.MaterialCardView>
-
                     <!-- Field 1: Nama -->
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -222,7 +203,7 @@
                             android:paddingTop="12dp"
                             android:paddingEnd="14dp"
                             android:paddingBottom="12dp"
-                            android:text="Maria Danuar, S.Kom"
+                            android:text="-"
                             android:textColor="#1E293B"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -259,7 +240,7 @@
                             android:paddingTop="12dp"
                             android:paddingEnd="14dp"
                             android:paddingBottom="12dp"
-                            android:text="mariadanuar@mail.ugm.co.id"
+                            android:text="-"
                             android:textColor="#1E293B"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -296,7 +277,7 @@
                             android:paddingTop="12dp"
                             android:paddingEnd="14dp"
                             android:paddingBottom="12dp"
-                            android:text="Dosen"
+                            android:text="-"
                             android:textColor="#1E293B"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -333,7 +314,7 @@
                             android:paddingTop="12dp"
                             android:paddingEnd="14dp"
                             android:paddingBottom="12dp"
-                            android:text="Teknologi Rekayasa Perangkat Lunak"
+                            android:text="-"
                             android:textColor="#1E293B"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -369,7 +350,7 @@
                             android:paddingTop="12dp"
                             android:paddingEnd="14dp"
                             android:paddingBottom="12dp"
-                            android:text="0897777000"
+                            android:text="-"
                             android:textColor="#1E293B"
                             android:textSize="13sp"
                             android:textStyle="bold" />

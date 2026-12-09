@@ -10,36 +10,36 @@ interface VonicApi {
     @POST("api/login")
     suspend fun login(@Body body: Map<String, String>): ApiResponse<LoginData>
 
-    @POST("logout")
+    @POST("api/logout")
     suspend fun logout(): ApiResponse<Any?>
 
-    @GET("profile")
+    @GET("api/profile")
     suspend fun me(): ApiResponse<User>
 
-    @POST("profile")
+    @POST("api/profile")
     suspend fun updateProfile(@Body body: Map<String, String?>): ApiResponse<User>
 
-    @GET("polling")
+    @GET("api/polling")
     suspend fun polling(): ApiResponse<List<Poll>>
 
-    @GET("polling/{id}/pilihan")
+    @GET("api/polling/{id}/pilihan")
     suspend fun pollingPilihan(@Path("id") id: Int): ApiResponse<PollPilihanData>
 
-    @GET("polling/{id}/hasil")
+    @GET("api/polling/{id}/hasil")
     suspend fun pollingHasil(@Path("id") id: Int): ApiResponse<Map<String, Any?>>
 
-    @POST("polling/{id}/vote")
+    @POST("api/polling/{id}/vote")
     suspend fun vote(@Path("id") id: Int, @Body body: VoteRequest): ApiResponse<Map<String, Any?>>
 
-    @GET("riwayat-voting")
+    @GET("api/riwayat-voting")
     suspend fun history(): ApiResponse<List<VoteHistory>>
 
-    @GET("notifikasi")
+    @GET("api/notifikasi")
     suspend fun notifications(@Query("limit") limit: Int = 10): NotifikasiResponse
 
-    @POST("notifikasi/{id}/read")
+    @POST("api/notifikasi/{id}/read")
     suspend fun markNotificationRead(@Path("id") id: Int): ApiResponse<Any?>
 
-    @POST("notifikasi/read-all")
+    @POST("api/notifikasi/read-all")
     suspend fun markAllNotificationsRead(): ApiResponse<Any?>
 }
