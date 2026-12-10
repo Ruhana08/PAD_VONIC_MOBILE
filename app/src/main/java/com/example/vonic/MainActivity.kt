@@ -252,42 +252,61 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadRecentHistory() {
         lifecycleScope.launch {
-            VonicRepository.history()
-                .onSuccess { list ->
-                    if (list.isEmpty()) {
-                        binding.historyCard1.visibility = View.GONE
-                        binding.historyCard2.visibility = View.GONE
-                        binding.tvHistoryEmpty.visibility = View.VISIBLE
-                    } else {
-                        binding.tvHistoryEmpty.visibility = View.GONE
-                        bindHistoryCard(
-                            item = list[0],
-                            card = binding.historyCard1,
-                            tvTitle = binding.tvHistoryTitle1,
-                            tvPeriod = binding.tvHistoryPeriod1,
-                            tvStatus = binding.tvHistoryParticipants1,
-                            btnView = binding.btnViewHistoryResult1
-                        )
-                        if (list.size > 1) {
-                            bindHistoryCard(
-                                item = list[1],
-                                card = binding.historyCard2,
-                                tvTitle = binding.tvHistoryTitle2,
-                                tvPeriod = binding.tvHistoryPeriod2,
-                                tvStatus = binding.tvHistoryParticipants2,
-                                btnView = binding.btnViewHistoryResult2
-                            )
-                        } else {
-                            binding.historyCard2.visibility = View.GONE
-                        }
-                    }
+            val personalResult = VonicRepository.history()
+            val pollsResult = VonicRepository.polls()
+
+            if (personalResult.isFailure && pollsResult.isFailure) {
+                binding.historyCard1.visibility = View.GONE
+                binding.historyCard2.visibility = View.GONE
+                binding.tvHistoryEmpty.visibility = View.VISIBLE
+                binding.tvHistoryEmpty.text = "Gagal memuat riwayat pemilihan."
+                return@launch
+            }
+
+            val personal = personalResult.getOrDefault(emptyList())
+            val existingPollIds = personal.map { it.pollId }.toSet()
+            val finishedPublic = pollsResult.getOrDefault(emptyList())
+                .filter {
+                    it.status.equals("selesai", true) &&
+                        it.isPublic != false &&
+                        it.id !in existingPollIds
                 }
-                .onFailure {
-                    binding.historyCard1.visibility = View.GONE
+                .map { poll ->
+                    VoteHistory(
+                        id = 0,
+                        pollId = poll.id,
+                        periodePolling = poll
+                    )
+                }
+
+            val list = personal + finishedPublic
+            if (list.isEmpty()) {
+                binding.historyCard1.visibility = View.GONE
+                binding.historyCard2.visibility = View.GONE
+                binding.tvHistoryEmpty.visibility = View.VISIBLE
+            } else {
+                binding.tvHistoryEmpty.visibility = View.GONE
+                bindHistoryCard(
+                    item = list[0],
+                    card = binding.historyCard1,
+                    tvTitle = binding.tvHistoryTitle1,
+                    tvPeriod = binding.tvHistoryPeriod1,
+                    tvStatus = binding.tvHistoryParticipants1,
+                    btnView = binding.btnViewHistoryResult1
+                )
+                if (list.size > 1) {
+                    bindHistoryCard(
+                        item = list[1],
+                        card = binding.historyCard2,
+                        tvTitle = binding.tvHistoryTitle2,
+                        tvPeriod = binding.tvHistoryPeriod2,
+                        tvStatus = binding.tvHistoryParticipants2,
+                        btnView = binding.btnViewHistoryResult2
+                    )
+                } else {
                     binding.historyCard2.visibility = View.GONE
-                    binding.tvHistoryEmpty.visibility = View.VISIBLE
-                    binding.tvHistoryEmpty.text = "Gagal memuat riwayat pemilihan."
                 }
+            }
         }
     }
 
@@ -316,6 +335,10 @@ class MainActivity : AppCompatActivity() {
         tvStatus.text = item.periodePolling?.status?.replaceFirstChar { it.uppercase() } ?: "Selesai"
 
         btnView.setOnClickListener {
+            if (item.id == 0 && item.periodePolling != null) {
+                showPollResultFromApi(item.periodePolling)
+                return@setOnClickListener
+            }
             val pkt = item.paketWisata
             val kaos = item.desainKaos
             VonicDialog.showVoteResult(
@@ -378,11 +401,6 @@ class MainActivity : AppCompatActivity() {
                 params.width = binding.userProfileChip.width
                 binding.profileDropdownCard.layoutParams = params
             }
-        }
-
-        binding.btnNotification.setOnClickListener {
-            hideProfileDropdown()
-            showNotificationsDialog()
         }
 
         // Klik pada chip nama/identitas untuk membuka/menutup dropdown Profile & Logout

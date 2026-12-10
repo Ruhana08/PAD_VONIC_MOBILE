@@ -81,11 +81,6 @@ class HistoryActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnNotification.setOnClickListener {
-            hideProfileDropdown()
-            showNotificationsDialog()
-        }
-
         binding.userProfileChip.setOnClickListener {
             toggleProfileDropdown()
         }
@@ -171,20 +166,39 @@ class HistoryActivity : AppCompatActivity() {
                 binding.tvUserName.text = formatDisplayName(displayName)
             }
 
-            VonicRepository.history()
-                .onSuccess { list ->
-                    historyList = list
-                    maxPages = max(1, ceil(list.size / pageSize.toDouble()).toInt())
-                    if (currentPage > maxPages) currentPage = maxPages
-                    renderCurrentPage()
+            val personalResult = VonicRepository.history()
+            val pollsResult = VonicRepository.polls()
+
+            if (personalResult.isFailure && pollsResult.isFailure) {
+                historyList = emptyList()
+                maxPages = 1
+                currentPage = 1
+                renderCurrentPage()
+                binding.tvHistoryEmpty.text = "Gagal memuat riwayat voting dari server."
+                return@launch
+            }
+
+            val personal = personalResult.getOrDefault(emptyList())
+            val existingPollIds = personal.map { it.pollId }.toSet()
+            val finishedPublic = pollsResult.getOrDefault(emptyList())
+                .filter {
+                    it.status.equals("selesai", true) &&
+                        it.isPublic != false &&
+                        it.id !in existingPollIds
                 }
-                .onFailure {
-                    historyList = emptyList()
-                    maxPages = 1
-                    currentPage = 1
-                    renderCurrentPage()
-                    binding.tvHistoryEmpty.text = "Gagal memuat riwayat voting dari server."
+                .map { poll ->
+                    VoteHistory(
+                        id = 0,
+                        pollId = poll.id,
+                        periodePolling = poll
+                    )
                 }
+
+            val list = personal + finishedPublic
+            historyList = list
+            maxPages = max(1, ceil(list.size / pageSize.toDouble()).toInt())
+            if (currentPage > maxPages) currentPage = maxPages
+            renderCurrentPage()
         }
     }
 
@@ -263,6 +277,10 @@ class HistoryActivity : AppCompatActivity() {
         tvStatus.text = item.periodePolling?.status?.replaceFirstChar { it.uppercase() } ?: "Selesai"
 
         btnView.setOnClickListener {
+            if (item.id == 0 && item.periodePolling != null) {
+                showPollResultFromApi(item.periodePolling)
+                return@setOnClickListener
+            }
             val pkt = item.paketWisata
             val kaos = item.desainKaos
             VonicDialog.showVoteResult(
@@ -281,6 +299,48 @@ class HistoryActivity : AppCompatActivity() {
                 shirtSizes = sizesText,
                 shirtImageUrl = kaos?.imageUrl
             )
+        }
+    }
+
+    private fun showPollResultFromApi(poll: Poll) {
+        lifecycleScope.launch {
+            VonicRepository.pollHasil(poll.id)
+                .onSuccess { data ->
+                    val participants = poll.totalVoters ?: poll.partisipasi?.size ?: 0
+                    val hasilPaket = (data["hasil_paket_wisata"] as? List<*>)
+                        ?.filterIsInstance<Map<*, *>>()
+                        .orEmpty()
+                    val hasilKaos = (data["hasil_desain_kaos"] as? List<*>)
+                        ?.filterIsInstance<Map<*, *>>()
+                        .orEmpty()
+                    val topPaket = hasilPaket.maxByOrNull { (it["jumlah_suara"] as? Number)?.toInt() ?: 0 }
+                    val topKaos = hasilKaos.maxByOrNull { (it["jumlah_suara"] as? Number)?.toInt() ?: 0 }
+                    val pktMap = topPaket?.get("paket_wisata") as? Map<*, *>
+                    val kaosMap = topKaos?.get("desain_kaos") as? Map<*, *>
+                    val destName = (pktMap?.get("nama_destinasi") as? String)
+                        ?: "Belum ada pemenang"
+                    val kaosName = (kaosMap?.get("nama_desain") as? String)
+                        ?: "-"
+
+                    VonicDialog.showVoteResult(
+                        activity = this@HistoryActivity,
+                        eventTitle = poll.title,
+                        subtitle = "Hasil rekapitulasi pemilihan terbuka",
+                        pesertaText = "$participants Sivitas berpartisipasi",
+                        destination = destName,
+                        lokasi = (pktMap?.get("lokasi") as? String) ?: "-",
+                        jarak = (pktMap?.get("jarak") as? String) ?: "-",
+                        durasi = (pktMap?.get("durasi_perjalanan") as? String) ?: "-",
+                        benefit = (pktMap?.get("benefit") as? String) ?: "-",
+                        harga = (pktMap?.get("harga") as? Number)?.toLong(),
+                        destImageUrl = pktMap?.get("foto_url") as? String,
+                        shirtName = kaosName,
+                        shirtImageUrl = kaosMap?.get("foto_url") as? String
+                    )
+                }
+                .onFailure {
+                    Toast.makeText(this@HistoryActivity, "Gagal memuat hasil polling", Toast.LENGTH_SHORT).show()
+                }
         }
     }
 
